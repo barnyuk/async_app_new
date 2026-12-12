@@ -1,3 +1,8 @@
+"""
+инимает отвалидиованные данные с UI, запускает поцесс отавки заосов и фомиования откоолов
+должен исваивать номера ротоколов с учетом начального полученнного из UI
+"""
+
 from app.application.ports import DocxPort, ServerPort
 from app.infrastructure.pydantic_model import SourceData
 from app.models.models import ProtocolData
@@ -5,7 +10,6 @@ from app.models.models import ProtocolData
 
 class GenerateProtocolsUseCase:
     # принимает отвалидированный
-
     def __init__(self, server: ServerPort, docx: DocxPort):
         self.server = server
         self.docx = docx

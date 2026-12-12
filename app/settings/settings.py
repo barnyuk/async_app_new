@@ -6,5 +6,3 @@ OERATORS = ("A1", "BEST", "BE_CLOUD")
 
 
 PATH = Path(__file__).parent.parent.parent
-
-print(PATH)

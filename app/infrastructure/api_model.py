@@ -1,4 +1,3 @@
-from example_json import data
 from pydantic import BaseModel
 
 
@@ -24,8 +23,3 @@ class ServerResponse(BaseModel):
 
 class ServerResponseItem(BaseModel):
     features: list[dict]
-
-
-d = ServerResponseItem(**data)
-
-print(d.features[0].attributes.street)
