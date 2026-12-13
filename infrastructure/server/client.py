@@ -57,17 +57,11 @@ class BsnTask:
             except aiohttp.ClientError as exc:
                 logger.warning("Ошибка сети при запросе БС %s: %s", self.item, exc)
 
-
             except Exception as exc:
-
                 logger.error(
-
                     "Непредвиденная ошибка при запросе БС %s. Тип ошибки: %s",
-
                     self.item,
-
-                    type(exc).__name__
-
+                    type(exc).__name__,
                 )
 
             return None
