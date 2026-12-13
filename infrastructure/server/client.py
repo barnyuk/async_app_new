@@ -9,9 +9,8 @@ logger = logging.getLogger(__name__)
 class HttpServerClient:
     TIMEOUT = 5
 
-    def __init__(self, timeout_sec: int = 5, max_concurrent: int = 5):
+    def __init__(self, timeout_sec: int = TIMEOUT, max_concurrent: int = 5):
         self.timeout = aiohttp.ClientTimeout(total=timeout_sec)
-
         self.semaphore = asyncio.Semaphore(max_concurrent)
 
     async def fetch_info(self, token: str, items: list[tuple[str, str]]) -> list[dict | None]:
@@ -58,8 +57,18 @@ class BsnTask:
             except aiohttp.ClientError as exc:
                 logger.warning("Ошибка сети при запросе БС %s: %s", self.item, exc)
 
-            except Exception:
-                logger.exception("Непредвиденная ошибка при запросе БС %s", self.item)
+
+            except Exception as exc:
+
+                logger.error(
+
+                    "Непредвиденная ошибка при запросе БС %s. Тип ошибки: %s",
+
+                    self.item,
+
+                    type(exc).__name__
+
+                )
 
             return None
 
