@@ -44,7 +44,7 @@ def process_stations(response: ServerResponse, bsn_data: tuple[str, str]) -> lis
         result.append(
             ParsedStation(
                 operator=bsn_data[0],
-                bsn=bsn_data[1],
+                bsn_id=bsn_data[1],
                 address=data["address"],
                 standart_in_use=sorted(list(data["standart_in_use"])),
                 # Сортируем азимуты по возрастанию для красоты

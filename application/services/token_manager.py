@@ -1,7 +1,7 @@
 from application.models.access_token import AccessToken
 from datetime import datetime, timedelta, timezone
 from application.use_cases.authentication import RestoreSessionUseCase
-
+import asyncio
 
 class TokenManager:
 
@@ -10,6 +10,7 @@ class TokenManager:
         self._token: AccessToken | None = None
 
         self.restore_use_case = restore_use_case
+        self._lock = asyncio.Lock()
 
     def set_token(self, token: AccessToken) -> None:
 
@@ -27,15 +28,20 @@ class TokenManager:
         return datetime.now(timezone.utc) < refresh_at
 
     async def get_valid_token(self) -> AccessToken | None:
+
         if self.is_token_valid():
             return self._token
 
-        access_token = await self.restore_use_case.execute()
+        async with self._lock:
+            if self.is_token_valid():
+                return self._token
 
-        if access_token is None:
-            return None
+            access_token = await self.restore_use_case.execute()
 
-        self.set_token(access_token)
+            if access_token is None:
+                return None
+
+            self.set_token(access_token)
 
         return access_token
 

@@ -7,6 +7,7 @@ class Attributes(BaseModel):
     city: str
     street: str
     bsn: int
+    mnc: int
     standart: str
     freq: str
     azimuth: float

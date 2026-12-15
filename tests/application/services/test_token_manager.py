@@ -16,6 +16,19 @@ class FakeRestoreSessionUseCase:
         self.call_count += 1
         return self.access_token
 
+class SlowFakeRestoreSessionUseCase:
+
+    def __init__(self, access_token):
+        self.access_token = access_token
+        self.call_count = 0
+
+    async def execute(self):
+        self.call_count += 1
+
+        await asyncio.sleep(0.05)
+
+        return self.access_token
+
 def test_valid_token_is_returned_without_refresh():
 
     existing_token = AccessToken(
@@ -80,7 +93,7 @@ def test_expiring_token_triggers_refresh():
     assert result != old_token
     assert restore_use_case.call_count == 1
 
-def test_restore_returns_none_when_credentials_missing():
+def test_restore_returns_none_when_restore_fails():
 
     restore_use_case = FakeRestoreSessionUseCase(None)
 
@@ -90,3 +103,28 @@ def test_restore_returns_none_when_credentials_missing():
 
     assert result is None
     assert restore_use_case.call_count == 1
+
+def test_concurrent_requests_refresh_only_once():
+
+    new_token = AccessToken(
+        value="concurrent-token",
+        expires_at=datetime.now(timezone.utc) + timedelta(minutes=30)
+    )
+
+    restore_use_case = SlowFakeRestoreSessionUseCase(new_token)
+
+    token_manager = TokenManager(restore_use_case)
+
+    async def request_tokens():
+        return await asyncio.gather(
+            *[
+                token_manager.get_valid_token()
+                for _ in range(5)
+            ]
+        )
+
+    results = asyncio.run(request_tokens())
+
+    assert results == [new_token] * 5
+    assert restore_use_case.call_count == 1
+
