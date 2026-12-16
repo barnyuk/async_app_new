@@ -274,34 +274,22 @@ def test_prepare_station_data_with_builders():
         "1800": [300],
     }
 
-def test_prepare_station_data_does_not_modify_station():
-    station = ParsedStation(
+@pytest.mark.parametrize("is_builders", [False, True])
+def test_prepare_station_data_does_not_modify_station(is_builders):
+    station = make_station(
         operator="BE_CLOUD",
-        address="Уша",
         bsn_id="712242",
-        standart_in_use=["LTE"],
-        freq_in_use={
-            "800": [60, 180, 300],
-        },
-        standart_builders=["NR"],
-        freq_builders={
-            "1800": [300],
-        },
+        city="Уша",
     )
 
-    original_standart = station.standart_in_use.copy()
-    original_freq = {
-        frequency: azimuths.copy()
-        for frequency, azimuths in station.freq_in_use.items()
-    }
+    original_station = station.model_dump()
 
     _prepare_station_data(
         station=station,
-        is_builders=False,
+        is_builders=is_builders,
     )
 
-    assert station.standart_in_use == original_standart
-    assert station.freq_in_use == original_freq
+    assert station.model_dump() == original_station
 
 from unittest.mock import Mock
 

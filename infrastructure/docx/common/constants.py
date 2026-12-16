@@ -1,0 +1,1 @@
+INDOR_AZIMUTHES = (0, 360)

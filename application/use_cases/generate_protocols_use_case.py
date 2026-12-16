@@ -85,16 +85,18 @@ class GenerateProtocolsUseCase:
             protocols.append(protocol)
             number += 1
 
-        output_dir = Path(data.output_dir)
+        output_dir, prev_prot_dir = Path(data.output_dir), Path(data.prev_prot_dir)
 
         if data.generate_work_protocols:
             self.docx_port.generate_work_protocol(
                 protocols,
-                output_dir
+                output_dir,
+                prev_prot_dir,
             )
 
         if data.generate_final_protocols:
             self.docx_port.generate_final_protocol(
                 protocols,
-                output_dir
+                output_dir,
+                prev_prot_dir,
             )
