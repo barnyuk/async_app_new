@@ -4,6 +4,8 @@ from application.models.source_data import SourceData
 from application.models.parsed_station import ParsedStation
 from application.ports.docx_port import DocxPort
 from domain.models.protocol_data import ProtocolData
+from infrastructure.docx.final_protocol.generator import generate_final_protocol
+
 
 def _prepare_station_data(
     station: ParsedStation,
@@ -87,16 +89,11 @@ class GenerateProtocolsUseCase:
 
         output_dir, prev_prot_dir = Path(data.output_dir), Path(data.prev_prot_dir)
 
-        if data.generate_work_protocols:
-            self.docx_port.generate_work_protocol(
-                protocols,
-                output_dir,
-                prev_prot_dir,
-            )
-
-        if data.generate_final_protocols:
-            self.docx_port.generate_final_protocol(
-                protocols,
-                output_dir,
-                prev_prot_dir,
-            )
+        self.docx_port.generate_protocols(
+            self,
+            protocols=protocols,
+            output_dir=output_dir,
+            prev_prot_dir=prev_prot_dir,
+            generate_work_protocols=data.generate_work_protocols,
+            generate_final_protocols=data.generate_final_protocols
+        )

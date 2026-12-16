@@ -5,18 +5,13 @@ from domain.models.protocol_data import ProtocolData
 
 
 class DocxPort(Protocol):
-    def generate_work_protocol(
+    def generate_protocols(
             self,
             protocols: list[ProtocolData],
             output_dir: Path,
-            prev_prot_dir: Path
-    ) -> None:
-        ...
-
-    def generate_final_protocol(
-            self,
-            protocols: list[ProtocolData],
-            output_dir: Path,
-            prev_prot_dir: Path
+            prev_prot_dir: Path,
+            *,
+            generate_work_protocols: bool,
+            generate_final_protocols: bool,
     ) -> None:
         ...

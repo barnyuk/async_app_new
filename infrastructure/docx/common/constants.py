@@ -1,1 +1,3 @@
 INDOR_AZIMUTHES = (0, 360)
+
+PREFIX = "05-"
