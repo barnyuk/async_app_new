@@ -1,7 +1,6 @@
 from collections import defaultdict
 
 from application.models.parsed_station import ParsedStation
-
 from infrastructure.server.api_model import ServerResponse
 
 
@@ -40,7 +39,7 @@ def process_stations(response: ServerResponse, bsn_data: tuple[str, str]) -> lis
 
     # Превращаем сеты и defaultdict обратно в списки и обычные словари для Pydantic
     result = []
-    for bsn, data in stations.items():
+    for data in stations.values():
         result.append(
             ParsedStation(
                 operator=bsn_data[0],

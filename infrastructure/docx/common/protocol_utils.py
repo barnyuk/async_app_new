@@ -1,5 +1,4 @@
 from domain.models.protocol_data import ProtocolData
-
 from infrastructure.docx.common.constants import INDOR_AZIMUTHES
 
 
@@ -38,10 +37,7 @@ def has_frequency(
 ) -> bool:
     """Проверяет наличие заданной частоты."""
 
-    return any(
-        float(value) == frequency
-        for value in protocol.freq
-    )
+    return any(float(value) == frequency for value in protocol.freq)
 
 
 def is_indoor_layout(protocol: ProtocolData) -> bool:
@@ -49,7 +45,4 @@ def is_indoor_layout(protocol: ProtocolData) -> bool:
 
     azimuths = get_azimuths(protocol)
 
-    return (
-        len(azimuths) == 1
-        and set(azimuths).issubset(set(INDOR_AZIMUTHES))
-    )
+    return len(azimuths) == 1 and set(azimuths).issubset(set(INDOR_AZIMUTHES))

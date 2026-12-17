@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 
 import aiohttp
-from application.models.access_token import AccessToken
 
+from application.models.access_token import AccessToken
 from infrastructure.auth.api_model import TokenResponse
 
 
@@ -20,8 +20,10 @@ class AuthAdapter:
             "f": "json",
         }
 
-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
-            async with session.post(self.TOKEN_URL, data=form_data) as resp:
+        async with (
+            aiohttp.ClientSession(timeout=self.timeout) as session,
+            session.post(self.TOKEN_URL, data=form_data) as resp,
+        ):
                 resp.raise_for_status()
                 token_response = TokenResponse.model_validate(await resp.json())
 

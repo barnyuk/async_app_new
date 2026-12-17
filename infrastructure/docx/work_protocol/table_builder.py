@@ -1,18 +1,17 @@
 from docx.shared import Cm
 
 from domain.models.protocol_data import ProtocolData
-
 from infrastructure.docx.common.address_utils import is_minsk_address
 from infrastructure.docx.common.protocol_utils import (
-    get_frequencies,
     get_azimuths,
+    get_frequencies,
     has_frequency,
     is_indoor_layout,
 )
 from infrastructure.docx.common.table_utils import (
-    set_table_borders,
     fill_table,
     insert_table,
+    set_table_borders,
 )
 
 
@@ -40,14 +39,10 @@ def build_work_table(
 
     # Внутреннее расположение оборудования
     if is_indoor_layout(protocol):
-
         row_count = 11
 
         for t_index in range(1, row_count):
-            block = [
-                ["", "", "", frequency, placeholder]
-                for frequency in frequencies
-            ]
+            block = [["", "", "", frequency, placeholder] for frequency in frequencies]
 
             block[0][0] = str(t_index)
             block[0][1] = f"А{t_index}"
@@ -56,7 +51,6 @@ def build_work_table(
 
     # Особый вариант для частоты 3600 МГц
     elif has_frequency(protocol, 3600):
-
         data = [
             ["1", "Т1", " ", "1800", placeholder],
             ["2", "Т2", " ", "1800", placeholder],
@@ -82,17 +76,10 @@ def build_work_table(
 
     # Обычный вариант
     else:
-
-        row_count = len(azimuths) + (
-            3 if is_minsk else 2
-        )
+        row_count = len(azimuths) + (3 if is_minsk else 2)
 
         for t_index in range(1, row_count):
-
-            block = [
-                ["", "", "", frequency, placeholder]
-                for frequency in frequencies
-            ]
+            block = [["", "", "", frequency, placeholder] for frequency in frequencies]
 
             block[0][0] = str(t_index)
             block[0][1] = f"Т{t_index}"

@@ -1,23 +1,19 @@
 from pathlib import Path
 
-from domain.models.protocol_data import ProtocolData
 from application.ports.docx_port import DocxPort
-
+from domain.models.protocol_data import ProtocolData
 from infrastructure.docx.common.source_image import (
     load_source_images,
 )
-
+from infrastructure.docx.final_protocol.generator import (
+    generate_final_protocol as create_final_protocol,
+)
 from infrastructure.docx.work_protocol.generator import (
     generate_work_protocol as create_work_protocol,
 )
 
-from infrastructure.docx.final_protocol.generator import (
-    generate_final_protocol as create_final_protocol,
-)
-
 
 class DocxAdapter(DocxPort):
-
     def generate_protocols(
         self,
         protocols: list[ProtocolData],
@@ -29,14 +25,10 @@ class DocxAdapter(DocxPort):
     ) -> None:
         """Создаёт рабочие и/или чистовые протоколы."""
 
-        if not (
-            generate_work_protocols
-            or generate_final_protocols
-        ):
+        if not (generate_work_protocols or generate_final_protocols):
             return
 
         for protocol in protocols:
-
             # Один раз находим исходный документ
             # и извлекаем все изображения для этой БС.
             source_images = load_source_images(

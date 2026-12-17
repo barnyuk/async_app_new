@@ -1,5 +1,6 @@
-from application.ports.credentials_port import CredentialsPort
 import keyring
+
+from application.ports.credentials_port import CredentialsPort
 
 
 class KeyringAdapter(CredentialsPort):

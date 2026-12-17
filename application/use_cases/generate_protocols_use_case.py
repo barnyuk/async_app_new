@@ -1,10 +1,9 @@
 from pathlib import Path
 
-from application.models.source_data import SourceData
 from application.models.parsed_station import ParsedStation
+from application.models.source_data import SourceData
 from application.ports.docx_port import DocxPort
 from domain.models.protocol_data import ProtocolData
-from infrastructure.docx.final_protocol.generator import generate_final_protocol
 
 
 def _prepare_station_data(
@@ -15,17 +14,11 @@ def _prepare_station_data(
     if not is_builders:
         return (
             station.standart_in_use.copy(),
-            {
-                frequency: azimuths.copy()
-                for frequency, azimuths in station.freq_in_use.items()
-            },
+            {frequency: azimuths.copy() for frequency, azimuths in station.freq_in_use.items()},
         )
 
     # Объединяем стандарты и удаляем дубликаты
-    standart = sorted(
-        set(station.standart_in_use)
-        | set(station.standart_builders)
-    )
+    standart = sorted(set(station.standart_in_use) | set(station.standart_builders))
 
     # Объединяем частоты и азимуты
     merged_freq: dict[str, set[float]] = {}
@@ -37,29 +30,19 @@ def _prepare_station_data(
         for frequency, azimuths in freq_data.items():
             merged_freq.setdefault(frequency, set()).update(azimuths)
 
-    freq = {
-        frequency: sorted(merged_freq[frequency])
-        for frequency in sorted(merged_freq)
-    }
+    freq = {frequency: sorted(merged_freq[frequency]) for frequency in sorted(merged_freq)}
 
     return standart, freq
 
 
 class GenerateProtocolsUseCase:
-
     def __init__(self, docx_port: DocxPort):
         self.docx_port = docx_port
 
-    def execute(
-        self,
-        data: SourceData,
-        stations: list[ParsedStation]
-    ) -> None:
+    def execute(self, data: SourceData, stations: list[ParsedStation]) -> None:
 
         if not stations:
-            raise ValueError(
-                "Нет данных базовых станций для формирования протоколов"
-            )
+            raise ValueError("Нет данных базовых станций для формирования протоколов")
 
         protocols = []
         number = int(data.start_protocol_number)
@@ -90,10 +73,9 @@ class GenerateProtocolsUseCase:
         output_dir, prev_prot_dir = Path(data.output_dir), Path(data.prev_prot_dir)
 
         self.docx_port.generate_protocols(
-            self,
             protocols=protocols,
             output_dir=output_dir,
             prev_prot_dir=prev_prot_dir,
             generate_work_protocols=data.generate_work_protocols,
-            generate_final_protocols=data.generate_final_protocols
+            generate_final_protocols=data.generate_final_protocols,
         )

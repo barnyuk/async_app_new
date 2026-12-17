@@ -1,30 +1,27 @@
 from pathlib import Path
+from unittest.mock import Mock
 
+import pytest
+
+from application.models.parsed_station import ParsedStation
+from application.models.source_data import SourceData
+from application.use_cases.generate_protocols_use_case import (
+    GenerateProtocolsUseCase,
+    _prepare_station_data,
+)
 from domain.models.protocol_data import ProtocolData
-from application.use_cases.generate_protocols_use_case import _prepare_station_data
+
 
 class FakeDocxPort:
-
     def __init__(self):
         self.work_calls = []
         self.final_calls = []
 
-    def generate_work_protocol(
-        self,
-        protocols: list[ProtocolData],
-        output_dir: Path
-    ) -> None:
+    def generate_work_protocol(self, protocols: list[ProtocolData], output_dir: Path) -> None:
         self.work_calls.append((protocols, output_dir))
 
-    def generate_final_protocol(
-        self,
-        protocols: list[ProtocolData],
-        output_dir: Path
-    ) -> None:
+    def generate_final_protocol(self, protocols: list[ProtocolData], output_dir: Path) -> None:
         self.final_calls.append((protocols, output_dir))
-
-
-from application.models.source_data import SourceData
 
 
 def make_source_data(**overrides) -> SourceData:
@@ -51,14 +48,8 @@ def make_source_data(**overrides) -> SourceData:
 
     return SourceData(**data)
 
-from application.models.parsed_station import ParsedStation
 
-
-def make_station(
-    operator: str,
-    bsn_id: str,
-    city: str
-) -> ParsedStation:
+def make_station(operator: str, bsn_id: str, city: str) -> ParsedStation:
 
     return ParsedStation(
         operator=operator,
@@ -70,20 +61,19 @@ def make_station(
         freq_builders={"3500": [180.0]},
     )
 
+
 stations = [
     make_station("A1", "123", "Минск"),
     make_station("BEST", "456", "Брест"),
 ]
 
-from application.use_cases.generate_protocols_use_case import (
-    GenerateProtocolsUseCase,
-)
 
 def make_stations() -> list[ParsedStation]:
     return [
         make_station("A1", "123", "Минск"),
         make_station("BEST", "456", "Брест"),
     ]
+
 
 def test_execute_builds_protocols_from_source_data():
 
@@ -93,9 +83,7 @@ def test_execute_builds_protocols_from_source_data():
 
     docx_port = FakeDocxPort()
 
-    use_case = GenerateProtocolsUseCase(
-        docx_port=docx_port
-    )
+    use_case = GenerateProtocolsUseCase(docx_port=docx_port)
 
     # Act — выполнение
     use_case.execute(data, stations)
@@ -114,9 +102,7 @@ def test_execute_builds_protocols_from_source_data():
     # Проверяем первую станцию
     assert first.operator == "A1"
     assert first.bsn_id == "123"
-    assert first.address == (
-        "Минская обл., Минский р-н., н.п. Минск, Ленина"
-    )
+    assert first.address == ("Минская обл., Минский р-н., н.п. Минск, Ленина")
 
     # Проверяем вторую станцию
     assert second.operator == "BEST"
@@ -149,9 +135,7 @@ def test_execute_generates_only_final_protocols():
     stations = make_stations()
     docx_port = FakeDocxPort()
 
-    use_case = GenerateProtocolsUseCase(
-        docx_port=docx_port
-    )
+    use_case = GenerateProtocolsUseCase(docx_port=docx_port)
 
     # Act
     use_case.execute(data, stations)
@@ -165,6 +149,7 @@ def test_execute_generates_only_final_protocols():
     assert len(protocols) == 2
     assert output_dir == Path(data.output_dir)
 
+
 def test_execute_generates_both_protocol_types():
 
     # Arrange
@@ -176,9 +161,7 @@ def test_execute_generates_both_protocol_types():
     stations = make_stations()
     docx_port = FakeDocxPort()
 
-    use_case = GenerateProtocolsUseCase(
-        docx_port=docx_port
-    )
+    use_case = GenerateProtocolsUseCase(docx_port=docx_port)
 
     # Act
     use_case.execute(data, stations)
@@ -196,27 +179,21 @@ def test_execute_generates_both_protocol_types():
     assert work_dir == Path(data.output_dir)
     assert final_dir == Path(data.output_dir)
 
-import pytest
-
 
 def test_execute_raises_when_stations_are_empty():
 
     data = make_source_data()
     docx_port = FakeDocxPort()
 
-    use_case = GenerateProtocolsUseCase(
-        docx_port=docx_port
-    )
+    use_case = GenerateProtocolsUseCase(docx_port=docx_port)
 
-    with pytest.raises(
-        ValueError,
-        match="Нет данных базовых станций"
-    ):
+    with pytest.raises(ValueError, match="Нет данных базовых станций"):
         use_case.execute(data, [])
 
     # Ни один генератор не должен запускаться
     assert docx_port.work_calls == []
     assert docx_port.final_calls == []
+
 
 def test_prepare_station_data_without_builders():
     station = ParsedStation(
@@ -246,6 +223,7 @@ def test_prepare_station_data_without_builders():
         "2600": [80, 160, 260],
     }
 
+
 def test_prepare_station_data_with_builders():
     station = ParsedStation(
         operator="BE_CLOUD",
@@ -274,6 +252,7 @@ def test_prepare_station_data_with_builders():
         "1800": [300],
     }
 
+
 @pytest.mark.parametrize("is_builders", [False, True])
 def test_prepare_station_data_does_not_modify_station(is_builders):
     station = make_station(
@@ -291,10 +270,7 @@ def test_prepare_station_data_does_not_modify_station(is_builders):
 
     assert station.model_dump() == original_station
 
-from unittest.mock import Mock
 
-from application.use_cases.generate_protocols_use_case import GenerateProtocolsUseCase
-from application.models.source_data import SourceData
 
 def test_generate_protocols_calls_work_generator():
     docx_port = Mock()
@@ -349,6 +325,7 @@ def test_generate_protocols_calls_work_generator():
 
     docx_port.generate_final_protocol.assert_not_called()
 
+
 def test_generate_protocols_increments_protocol_numbers():
     docx_port = Mock()
     use_case = GenerateProtocolsUseCase(docx_port=docx_port)
@@ -398,6 +375,7 @@ def test_generate_protocols_increments_protocol_numbers():
     assert protocols[0].protocol_number == "10"
     assert protocols[1].protocol_number == "11"
 
+
 def test_generate_protocols_calls_both_generators():
     docx_port = Mock()
     use_case = GenerateProtocolsUseCase(docx_port=docx_port)
@@ -431,13 +409,9 @@ def test_generate_protocols_calls_both_generators():
 
     docx_port.generate_work_protocol.assert_called_once()
     docx_port.generate_final_protocol.assert_called_once()
-    work_protocols = (
-        docx_port.generate_work_protocol.call_args.args[0]
-    )
+    work_protocols = docx_port.generate_work_protocol.call_args.args[0]
 
-    final_protocols = (
-        docx_port.generate_final_protocol.call_args.args[0]
-    )
+    final_protocols = docx_port.generate_final_protocol.call_args.args[0]
 
     assert work_protocols == final_protocols
 
@@ -449,6 +423,7 @@ def test_generate_protocols_calls_both_generators():
         "800": [60, 180, 300],
         "1800": [300],
     }
+
 
 def test_generate_protocols_raises_error_when_stations_empty():
     docx_port = Mock()
@@ -472,4 +447,6 @@ def test_generate_protocols_raises_error_when_stations_empty():
 
     docx_port.generate_work_protocol.assert_not_called()
     docx_port.generate_final_protocol.assert_not_called()
+
+
 

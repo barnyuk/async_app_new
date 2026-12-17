@@ -15,14 +15,9 @@ class ServerAdapter:
         access_token = await self.token_manager.get_valid_token()
 
         if access_token is None:
-            raise RuntimeError(
-                "Необходима авторизация для получения данных с сервера"
-            )
+            raise RuntimeError("Необходима авторизация для получения данных с сервера")
 
-        responses = await self.client.fetch_info(
-            token=access_token.value,
-            items=bsn_data
-        )
+        responses = await self.client.fetch_info(token=access_token.value, items=bsn_data)
 
         if len(responses) != len(bsn_data):
             raise RuntimeError(
@@ -31,23 +26,16 @@ class ServerAdapter:
 
         stations = []
 
-        for item, response in zip(bsn_data, responses):
+        for item, response in zip(bsn_data, responses, strict=False):
             if response is None:
                 raise RuntimeError(f"Не удалось получить данные для БС: {item}")
 
-            server_response = ServerResponse.model_validate(
-                response
-            )
+            server_response = ServerResponse.model_validate(response)
 
-            parsed_stations = process_stations(
-                response=server_response,
-                bsn_data=item
-            )
+            parsed_stations = process_stations(response=server_response, bsn_data=item)
 
             if not parsed_stations:
-                raise RuntimeError(
-                    f"Сервер не вернул данные для БС: {item}"
-                )
+                raise RuntimeError(f"Сервер не вернул данные для БС: {item}")
 
             stations.extend(parsed_stations)
 

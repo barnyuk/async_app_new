@@ -16,8 +16,12 @@ def set_table_borders(table) -> None:
     tbl_borders = OxmlElement("w:tblBorders")
 
     for name in (
-        "top", "left", "bottom", "right",
-        "insideH", "insideV",
+        "top",
+        "left",
+        "bottom",
+        "right",
+        "insideH",
+        "insideV",
     ):
         border = OxmlElement(f"w:{name}")
         border.set(qn("w:val"), "single")

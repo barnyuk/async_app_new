@@ -2,6 +2,8 @@ TOKEN_URL = "https://xn--80atti9b.xn--80ad2a0b1c.xn--90ais/elitegis/tokens/gener
 
 # project/
 # │
+# ├──config/
+# |   └──paths.py
 # ├── domain/                         # Бизнес-модели
 # │   └── models/
 # │       └── protocol_data.py        # ProtocolData (dataclass)
@@ -37,4 +39,11 @@ TOKEN_URL = "https://xn--80atti9b.xn--80ad2a0b1c.xn--90ais/elitegis/tokens/gener
 # │       ├── ...
 # │       └── ...
 # │
+# ├── tests/
+#       └── application/
+#           └── services/
+#           └── use_cases/
+#       └── infrastructure/
+#           └── server/
+
 # └── main.py                         # Точка входа приложения

@@ -28,9 +28,8 @@ def get_protocol_placeholders(
     return {
         "{{НОМЕРБС}}": _format_value(protocol.bsn_id),
         "{{АДРЕСБС}}": _format_value(protocol.address),
-
         # Дополнительные маркеры для шаблонов:
-        "{{НОМЕРПРОТОКОЛА}}": _format_value(protocol.number),
+        "{{НОМЕРПРОТОКОЛА}}": _format_value(protocol.protocol_number),
         "{{ДАТАПРОТОКОЛА}}": _format_value(protocol.protocol_date),
         "{{ДАТАИЗМЕРЕНИЙ}}": _format_value(protocol.measurements_date),
         "{{ДОЛЖНОСТЬ}}": _format_value(protocol.job_title),
@@ -69,10 +68,7 @@ def _replace_first(
     for index, run in enumerate(runs):
         run_end = position + len(run.text)
 
-        if (
-            start_index is None
-            and position <= start < run_end
-        ):
+        if start_index is None and position <= start < run_end:
             start_index = index
             start_offset = start - position
 
@@ -89,17 +85,10 @@ def _replace_first(
     if start_index == end_index:
         run = runs[start_index]
 
-        run.text = (
-            run.text[:start_offset]
-            + value
-            + run.text[end_offset:]
-        )
+        run.text = run.text[:start_offset] + value + run.text[end_offset:]
 
     else:
-        runs[start_index].text = (
-            runs[start_index].text[:start_offset]
-            + value
-        )
+        runs[start_index].text = runs[start_index].text[:start_offset] + value
 
         for index in range(start_index + 1, end_index):
             runs[index].text = ""
@@ -180,19 +169,13 @@ def find_placeholder_paragraph(
     """Находит абзац с заданным маркером."""
 
     matches = [
-        paragraph
-        for paragraph in _iter_container_paragraphs(doc)
-        if marker in paragraph.text
+        paragraph for paragraph in _iter_container_paragraphs(doc) if marker in paragraph.text
     ]
 
     if not matches:
-        raise ValueError(
-            f"В шаблоне не найден маркер {marker}"
-        )
+        raise ValueError(f"В шаблоне не найден маркер {marker}")
 
     if len(matches) > 1:
-        raise ValueError(
-            f"В шаблоне найдено несколько маркеров {marker}"
-        )
+        raise ValueError(f"В шаблоне найдено несколько маркеров {marker}")
 
     return matches[0]

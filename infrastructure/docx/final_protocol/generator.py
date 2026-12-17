@@ -3,27 +3,22 @@ from pathlib import Path
 from docx import Document
 
 from domain.models.protocol_data import ProtocolData
-
-from infrastructure.docx.templates import get_final_template
-
-from infrastructure.docx.common.placeholders import (
-    get_protocol_placeholders,
-    replace_document_placeholders,
-    find_placeholder_paragraph,
-)
-
 from infrastructure.docx.common.output_utils import (
     get_final_output_path,
 )
-
+from infrastructure.docx.common.placeholders import (
+    find_placeholder_paragraph,
+    get_protocol_placeholders,
+    replace_document_placeholders,
+)
 from infrastructure.docx.common.source_image import (
     SourceImage,
     append_source_images,
 )
-
 from infrastructure.docx.final_protocol.table_builder import (
     build_final_table,
 )
+from infrastructure.docx.templates import get_final_template
 
 
 def generate_final_protocol(

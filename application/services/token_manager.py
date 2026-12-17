@@ -1,10 +1,11 @@
-from application.models.access_token import AccessToken
-from datetime import datetime, timedelta, timezone
-from application.use_cases.authentication import RestoreSessionUseCase
 import asyncio
+from datetime import UTC, datetime, timedelta
+
+from application.models.access_token import AccessToken
+from application.use_cases.authentication import RestoreSessionUseCase
+
 
 class TokenManager:
-
     def __init__(self, restore_use_case: RestoreSessionUseCase) -> None:
 
         self._token: AccessToken | None = None
@@ -25,7 +26,7 @@ class TokenManager:
 
         refresh_at = self._token.expires_at - refresh_before
 
-        return datetime.now(timezone.utc) < refresh_at
+        return datetime.now(UTC) < refresh_at
 
     async def get_valid_token(self) -> AccessToken | None:
 
@@ -44,4 +45,3 @@ class TokenManager:
             self.set_token(access_token)
 
         return access_token
-

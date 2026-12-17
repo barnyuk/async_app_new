@@ -1,14 +1,13 @@
-import re
 from pathlib import Path
+import re
 
 from domain.models.protocol_data import ProtocolData
-
 from infrastructure.docx.common.constants import PREFIX
 
 
-def _sanitize_filename_part(value: object) -> str:
+def _sanitize_filename_part(value: str) -> str:
     """Удаляет недопустимые символы из части имени файла."""
-    return re.sub(r"[^\w.-]", "_", str(value))
+    return re.sub(r"[^\w.-]", "_", value)
 
 
 def _build_output_path(

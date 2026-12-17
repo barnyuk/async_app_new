@@ -1,12 +1,15 @@
-from infrastructure.server.client import HttpServerClient
-from infrastructure.server.mapper import process_stations
-from infrastructure.server.api_model import ServerResponse
 import asyncio
 import json
 
-client = HttpServerClient()
+from infrastructure.server.client import HttpServerClient
 
-user = asyncio.run(client.fetch_info('374cd9ed6051469db8dd75fdef52c0ce', [('BE_CLOUD', '712242')]))[0]
+if __name__ == '__main__':
+    client = HttpServerClient()
 
-json_output = json.dumps(user, indent=4, ensure_ascii=False)
-print(json_output)
+    token_ = 'cd6ad014a8714c12acec1188b3062a37'
+
+    user = asyncio.run(client.fetch_info(token_, [("BE_CLOUD", "712242")]))
+
+
+    json_output = json.dumps(user, indent=4, ensure_ascii=False)
+    print(json_output)

@@ -4,8 +4,8 @@ from pathlib import Path
 import re
 
 from docx import Document
-from docx.shared import Emu
 from docx.oxml.ns import qn
+from docx.shared import Emu
 
 from domain.models.protocol_data import ProtocolData
 
@@ -30,9 +30,7 @@ def find_latest_source_docx(
     """Находит самый свежий подходящий исходный DOCX."""
 
     if not prev_prot_dir.is_dir():
-        raise NotADirectoryError(
-            f"Каталог исходных протоколов не найден: {prev_prot_dir}"
-        )
+        raise NotADirectoryError(f"Каталог исходных протоколов не найден: {prev_prot_dir}")
 
     bsn_id = _sanitize_filename_part(protocol.bsn_id).casefold()
     operator = _sanitize_filename_part(protocol.operator).casefold()
@@ -45,7 +43,6 @@ def find_latest_source_docx(
     matches = []
 
     for path in prev_prot_dir.iterdir():
-
         if not path.is_file() or path.suffix.casefold() != ".docx":
             continue
 
@@ -53,7 +50,7 @@ def find_latest_source_docx(
 
         for suffix in suffixes:
             if filename.endswith(suffix):
-                prefix = filename[:-len(suffix)].rstrip("_ -")
+                prefix = filename[: -len(suffix)].rstrip("_ -")
 
                 if prefix:
                     matches.append(path)
@@ -88,15 +85,12 @@ def load_source_images(
     images = []
 
     for blip in source_doc.part.element.body.xpath(".//a:blip"):
-
         relationship_id = blip.get(qn("r:embed"))
 
         if not relationship_id:
             continue
 
-        image_part = source_doc.part.related_parts.get(
-            relationship_id
-        )
+        image_part = source_doc.part.related_parts.get(relationship_id)
 
         if image_part is None:
             continue
@@ -106,12 +100,9 @@ def load_source_images(
 
         element = blip
 
-        while (
-            element is not None
-            and element.tag not in (
-                qn("wp:inline"),
-                qn("wp:anchor"),
-            )
+        while element is not None and element.tag not in (
+            qn("wp:inline"),
+            qn("wp:anchor"),
         ):
             element = element.getparent()
 
@@ -135,9 +126,7 @@ def load_source_images(
         )
 
     if not images:
-        raise ValueError(
-            f"В исходном документе отсутствуют изображения: {source_path}"
-        )
+        raise ValueError(f"В исходном документе отсутствуют изображения: {source_path}")
 
     return tuple(images)
 
@@ -149,7 +138,6 @@ def append_source_images(
     """Вставляет предварительно загруженные изображения в конец документа."""
 
     for image in images:
-
         kwargs = {}
 
         if image.width is not None:

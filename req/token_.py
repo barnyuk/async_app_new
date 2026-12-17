@@ -1,8 +1,8 @@
+import requests
+
 username = ""
 password = ""
 TOKEN_URL = "https://xn--80atti9b.xn--80ad2a0b1c.xn--90ais/elitegis/tokens/generateToken/"
-
-import requests
 
 REQUEST_TIMEOUT = 5
 
