@@ -22,6 +22,7 @@ class DocxAdapter(DocxPort):
         *,
         generate_work_protocols: bool,
         generate_final_protocols: bool,
+        is_builders: bool,
     ) -> None:
         """Создаёт рабочие и/или чистовые протоколы."""
 

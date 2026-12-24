@@ -13,4 +13,5 @@ class DocxPort(Protocol):
         *,
         generate_work_protocols: bool,
         generate_final_protocols: bool,
+        is_builders: bool,
     ) -> None: ...

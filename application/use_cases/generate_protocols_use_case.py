@@ -6,33 +6,6 @@ from application.ports.docx_port import DocxPort
 from domain.models.protocol_data import ProtocolData
 
 
-def _prepare_station_data(
-    station: ParsedStation,
-    is_builders: bool,
-) -> tuple[list[str], dict[str, list[float]]]:
-
-    if not is_builders:
-        return (
-            station.standart_in_use.copy(),
-            {frequency: azimuths.copy() for frequency, azimuths in station.freq_in_use.items()},
-        )
-
-    # Объединяем стандарты и удаляем дубликаты
-    standart = sorted(set(station.standart_in_use) | set(station.standart_builders))
-
-    # Объединяем частоты и азимуты
-    merged_freq: dict[str, set[float]] = {}
-
-    for freq_data in (
-        station.freq_in_use,
-        station.freq_builders,
-    ):
-        for frequency, azimuths in freq_data.items():
-            merged_freq.setdefault(frequency, set()).update(azimuths)
-
-    freq = {frequency: sorted(merged_freq[frequency]) for frequency in sorted(merged_freq)}
-
-    return standart, freq
 
 
 class GenerateProtocolsUseCase:
@@ -57,8 +30,10 @@ class GenerateProtocolsUseCase:
                 address=station.address,
                 bsn_id=station.bsn_id,
                 operator=station.operator,
-                standart=standart,
-                freq=freq,
+                standart_in_use=station.standart_in_use,
+                freq_in_use=station.freq_in_use,
+                standart_builders=station.standart_builders,
+                freq_builders=station.freq_builders,
                 protocol_number=str(number),
                 protocol_date=data.protocol_date,
                 measurements_date=data.measurements_date,
@@ -78,4 +53,5 @@ class GenerateProtocolsUseCase:
             prev_prot_dir=prev_prot_dir,
             generate_work_protocols=data.generate_work_protocols,
             generate_final_protocols=data.generate_final_protocols,
+            is_builders=data.is_builders
         )
