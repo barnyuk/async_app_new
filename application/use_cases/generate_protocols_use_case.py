@@ -5,7 +5,7 @@ from application.models.source_data import SourceData
 from application.ports.docx_port import DocxPort
 from domain.models.protocol_data import ProtocolData
 
-
+from application.models.protocol_generation_request import ProtocolGenerationRequest
 
 
 class GenerateProtocolsUseCase:
@@ -21,10 +21,6 @@ class GenerateProtocolsUseCase:
         number = int(data.start_protocol_number)
 
         for station in stations:
-            standart, freq = _prepare_station_data(
-                station=station,
-                is_builders=data.is_builders,
-            )
 
             protocol = ProtocolData(
                 address=station.address,
@@ -45,13 +41,13 @@ class GenerateProtocolsUseCase:
             protocols.append(protocol)
             number += 1
 
-        output_dir, prev_prot_dir = Path(data.output_dir), Path(data.prev_prot_dir)
-
-        self.docx_port.generate_protocols(
+        request = ProtocolGenerationRequest(
             protocols=protocols,
-            output_dir=output_dir,
-            prev_prot_dir=prev_prot_dir,
+            output_dir=Path(data.output_dir),
+            prev_prot_dir=Path(data.prev_prot_dir),
             generate_work_protocols=data.generate_work_protocols,
             generate_final_protocols=data.generate_final_protocols,
-            is_builders=data.is_builders
+            is_builders=data.is_builders,
         )
+
+        self.docx_port.generate_protocols(request)
