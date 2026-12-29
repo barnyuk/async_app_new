@@ -1,7 +1,6 @@
-from pathlib import Path
 
-from application.ports.docx_port import DocxPort
 from application.models.protocol_generation_request import ProtocolGenerationRequest
+from application.ports.docx_port import DocxPort
 from infrastructure.docx.common.source_image import (
     load_source_images,
 )

@@ -1,11 +1,10 @@
 from pathlib import Path
 
 from application.models.parsed_station import ParsedStation
+from application.models.protocol_generation_request import ProtocolGenerationRequest
 from application.models.source_data import SourceData
 from application.ports.docx_port import DocxPort
 from domain.models.protocol_data import ProtocolData
-
-from application.models.protocol_generation_request import ProtocolGenerationRequest
 
 
 class GenerateProtocolsUseCase:

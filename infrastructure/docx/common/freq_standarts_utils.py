@@ -1,5 +1,6 @@
 from application.models.parsed_station import ParsedStation
 
+
 def _prepare_station_data(
     station: ParsedStation,
     is_builders: bool,
