@@ -13,6 +13,32 @@ from infrastructure.docx.previous_protocol_finder import PreviousProtocolFinder
 def finder() -> PreviousProtocolFinder:
     return PreviousProtocolFinder()
 
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "05-10_A1_1111.docx",
+        "05-10_1111_A1.docx",
+    ],
+)
+def test_matches_station_with_different_filename_order(filename):
+    path = Path(filename)
+
+    assert PreviousProtocolFinder._matches_station(
+        path=path,
+        operator="A1",
+        bsn_id="1111",
+    )
+
+
+def test_does_not_match_different_station():
+    path = Path("05-10_A1_2222.docx")
+
+    assert not PreviousProtocolFinder._matches_station(
+        path,
+        operator="A1",
+        bsn_id="1111",
+    )
+
 
 def create_file(path: Path, mtime: float) -> Path:
     """Create a placeholder file with a controlled modification time."""
@@ -113,16 +139,6 @@ def test_supports_underscores_in_protocol_number_prefix(
     result = finder.find_latest(tmp_path, operator="A1", bsn_id="0123")
 
     assert result == expected
-
-
-def test_raises_value_error_when_no_matching_file_exists(
-    tmp_path: Path,
-    finder: PreviousProtocolFinder,
-) -> None:
-    create_file(tmp_path / "01-0001_BEST_0123.docx", 100.0)
-
-    with pytest.raises(ValueError, match="No previous protocol found"):
-        finder.find_latest(tmp_path, operator="A1", bsn_id="0123")
 
 
 def test_raises_value_error_when_directory_does_not_exist(

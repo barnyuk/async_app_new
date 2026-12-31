@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 
 
 @dataclass(frozen=True)
@@ -12,8 +13,8 @@ class ProtocolData:
     standart_builders: list[str]
     freq_builders: dict[str, list[float]]
     protocol_number: str
-    protocol_date: str
-    measurements_date: str
+    protocol_date: date
+    measurements_date: date
     job_title: str
     temperature: str | None = None
     humidity: str | None = None

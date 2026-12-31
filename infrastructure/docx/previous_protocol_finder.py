@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 class PreviousProtocolFinder:
 
     def find_latest(
@@ -12,72 +11,69 @@ class PreviousProtocolFinder:
 
         if not operator:
             raise ValueError("operator must not be empty")
+
         if not bsn_id:
             raise ValueError("bsn_id must not be empty")
 
-        directory = Path(directory)
         if not directory.is_dir():
             raise ValueError(
-                "Previous-protocol directory does not exist or is not a directory: %s",
-                directory,
+                f"Previous-protocol directory does not exist "
+                f"or is not a directory: {directory}"
             )
 
-        candidates: list[tuple[float, str, Path]] = []
+        latest: tuple[float, str, Path] | None = None
 
         try:
-            files = directory.iterdir()
-            for path in files:
+            for path in directory.iterdir():
+
                 if path.suffix.lower() != ".docx":
+                    continue
+
+                # Сначала проверяем имя файла.
+                if not self._matches_station(path, operator, bsn_id):
                     continue
 
                 try:
                     if not path.is_file():
                         continue
-                except OSError as exc:
-                    raise ValueError(
-                        "Cannot inspect previous-protocol candidate %s: %s",
-                        path,
-                        exc,
-                    )
 
-                if not self._matches_station(path, operator, bsn_id):
-                    continue
-
-                try:
                     modified_at = path.stat().st_mtime
+
                 except OSError as exc:
                     raise ValueError(
-                        "Cannot read modification time for previous protocol %s: %s",
-                        path,
-                        exc,
-                    )
+                        f"Cannot inspect previous protocol "
+                        f"{path}: {exc}"
+                    ) from exc
 
-                candidates.append((modified_at, path.name, path))
+                current = (modified_at, path.name, path)
+
+                if latest is None or current[:2] > latest[:2]:
+                    latest = current
+
         except OSError as exc:
             raise ValueError(
-                "Cannot read previous-protocol directory %s: %s",
-                directory,
-                exc,
-            )
+                f"Cannot read previous-protocol directory "
+                f"{directory}: {exc}"
+            ) from exc
 
-        if not candidates:
-            raise ValueError(
-                "No previous protocol found for operator=%s, bsn_id=%s in %s",
-                operator,
-                bsn_id,
-                directory,
-            )
-
-        latest_path = max(candidates, key=lambda item: (item[0], item[1]))[2]
-
-        return latest_path
+        return latest[2] if latest is not None else None
 
     @staticmethod
-    def _matches_station(path: Path, operator: str, bsn_id: str) -> bool:
+    def _matches_station(
+            path: Path,
+            operator: str,
+            bsn_id: str,
+    ) -> bool:
+
         parts = path.stem.rsplit("_", maxsplit=2)
+
+        if len(parts) != 3 or not parts[0]:
+            return False
+
+        first, second = parts[1], parts[2]
+
         return (
-            len(parts) == 3
-            and bool(parts[0])
-            and parts[1] == operator
-            and parts[2] == bsn_id
+                (first == operator and second == bsn_id)
+                or
+                (first == bsn_id and second == operator)
         )
