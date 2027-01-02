@@ -1,11 +1,11 @@
 """Resolve operator-specific Word templates for work and final protocols."""
 
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 import re
 
 
-class ProtocolTemplateType(str, Enum):
+class ProtocolTemplateType(StrEnum):
     """Subdirectories containing a particular kind of protocol template."""
 
     WORK = "work"

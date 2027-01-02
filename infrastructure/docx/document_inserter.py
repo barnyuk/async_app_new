@@ -3,6 +3,7 @@ from __future__ import annotations
 from io import BytesIO
 
 from docx.document import Document as DocumentObject
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Emu, Pt
@@ -143,7 +144,7 @@ class DocumentInserter:
             raise ValueError(
                 f"Unsupported image content type: {image.content_type!r}"
             )
-
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = paragraph.add_run()
         image_stream = BytesIO(image.content)
 

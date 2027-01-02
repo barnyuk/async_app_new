@@ -239,7 +239,7 @@ class WorkTableBuilder:
     @classmethod
     def _set_table_width_and_layout(cls, table) -> None:
         table.autofit = False
-        for column, width in zip(table.columns, cls.COLUMN_WIDTHS_INCHES):
+        for column, width in zip(table.columns, cls.COLUMN_WIDTHS_INCHES, strict=False):
             column.width = Inches(width)
             for cell in column.cells:
                 cell.width = Inches(width)

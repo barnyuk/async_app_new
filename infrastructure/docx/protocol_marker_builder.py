@@ -28,6 +28,7 @@ class ProtocolMarkerBuilder:
         *,
         bsn_id: str,
         address: str,
+        protocol_number: str | int,
         measurements_date: date,
         standarts: Sequence[str],
         freq: Mapping[str, Sequence[Real]],
@@ -48,6 +49,7 @@ class ProtocolMarkerBuilder:
         return {
             "{{bsn_id}}": bsn_id,
             "{{address}}": address,
+            "{{protocol_number}}": str(protocol_number),
             "{{measurements_date}}": formatted_date,
             cls.WORK_STANDARDS_AND_AZIMUTHS_MARKER: (
                 f"Стандарты: {standards_text}\n"

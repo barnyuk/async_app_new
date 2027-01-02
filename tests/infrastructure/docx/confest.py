@@ -2,21 +2,21 @@ from pathlib import Path
 
 import pytest
 
+from infrastructure.docx.document_inserter import DocumentInserter
 from infrastructure.docx.docx_adapter import DocxAdapter
-from infrastructure.docx.template_resolver import TemplateResolver
-from infrastructure.docx.previous_protocol_finder import (
-    PreviousProtocolFinder,
-)
+from infrastructure.docx.final_table_builder import FinalTableBuilder
+from infrastructure.docx.marker_replacer import MarkerReplacer
 from infrastructure.docx.previous_protocol_extractor import (
     PreviousProtocolExtractor,
 )
-from infrastructure.docx.marker_replacer import MarkerReplacer
+from infrastructure.docx.previous_protocol_finder import (
+    PreviousProtocolFinder,
+)
 from infrastructure.docx.protocol_marker_builder import (
     ProtocolMarkerBuilder,
 )
-from infrastructure.docx.document_inserter import DocumentInserter
+from infrastructure.docx.template_resolver import TemplateResolver
 from infrastructure.docx.work_table_builder import WorkTableBuilder
-from infrastructure.docx.final_table_builder import FinalTableBuilder
 
 
 @pytest.fixture

@@ -1,15 +1,117 @@
-from datetime import date
-
 from zipfile import ZipFile
 
-from docx import Document
-
-from domain.models.protocol_data import ProtocolData
 from application.models.protocol_generation_request import (
     ProtocolGenerationRequest,
 )
+from domain.models.protocol_data import ProtocolData
 
-from tests.infrastructure.docx.confest import docx_adapter
+
+def test_generates_protocols_for_multiple_stations(
+    docx_adapter,
+    tmp_path,
+):
+    output_dir = tmp_path / "output"
+    prev_prot_dir = tmp_path / "previous"
+    prev_prot_dir.mkdir()
+
+    protocols = [
+        ProtocolData(
+            address="г. Гродно, ул. Тестовая, 1",
+            bsn_id="0123",
+            operator="A1",
+            standart_in_use=["LTE"],
+            freq_in_use={"1800": [90.0]},
+            standart_builders=[],
+            freq_builders={},
+            protocol_number="1111",
+            protocol_date=date(2026, 12, 31),
+            measurements_date=date(2026, 12, 30),
+            job_title="Инженер",
+            temperature="22",
+            humidity="45",
+        ),
+        ProtocolData(
+            address="г. Брест, ул. Примерная, 5",
+            bsn_id="0456",
+            operator="A1",
+            standart_in_use=["UMTS"],
+            freq_in_use={"900": [150.0]},
+            standart_builders=[],
+            freq_builders={},
+            protocol_number="2222",
+            protocol_date=date(2026, 12, 31),
+            measurements_date=date(2026, 12, 30),
+            job_title="Инженер",
+            temperature="21",
+            humidity="50",
+        ),
+    ]
+
+    request = ProtocolGenerationRequest(
+        protocols=protocols,
+        output_dir=output_dir,
+        prev_prot_dir=prev_prot_dir,
+        generate_work_protocols=True,
+        generate_final_protocols=True,
+        is_builders=False,
+    )
+
+    # Генерируем документы для обеих станций одним вызовом.
+    docx_adapter.generate_protocols(request)
+
+    # Проверяем результаты для каждой станции.
+    for protocol in protocols:
+
+        filename = (
+            f"05-{protocol.protocol_number}_"
+            f"{protocol.operator}_"
+            f"{protocol.bsn_id}.docx"
+        )
+
+        work_path = output_dir / "work" / filename
+        final_path = output_dir / "final_protocol" / filename
+
+        # Документы должны существовать.
+        assert work_path.is_file()
+        assert final_path.is_file()
+
+        # Документы должны открываться.
+        work_document = Document(work_path)
+        final_document = Document(final_path)
+
+        # В каждом документе должны быть свои данные станции.
+        for document in (work_document, final_document):
+            text = "\n".join(
+                paragraph.text
+                for paragraph in document.paragraphs
+            )
+
+            assert protocol.bsn_id in text
+            assert protocol.address in text
+
+            assert len(document.tables) >= 2
+
+        # Проверяем отсутствие незаменённых маркеров.
+        for path in (work_path, final_path):
+            with ZipFile(path) as archive:
+                xml_files = [
+                    name
+                    for name in archive.namelist()
+                    if name.startswith("word/")
+                    and name.endswith(".xml")
+                ]
+
+                for xml_file in xml_files:
+                    assert b"{{" not in archive.read(xml_file), (
+                        f"Unresolved marker in {path.name}: {xml_file}"
+                    )
+
+    # Проверяем, что созданы ровно два документа каждого типа.
+    work_files = list((output_dir / "work").glob("*.docx"))
+    final_files = list((output_dir / "final_protocol").glob("*.docx"))
+
+    assert len(work_files) == 2
+    assert len(final_files) == 2
 
 
 def test_generates_both_protocols_without_previous(

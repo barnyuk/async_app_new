@@ -3,30 +3,29 @@ from pathlib import Path
 
 from docx import Document
 
-from domain.models.protocol_data import ProtocolData
 from application.models.protocol_generation_request import (
     ProtocolGenerationRequest,
 )
 from application.ports.docx_port import DocxPort
-
-from infrastructure.docx.template_resolver import (
-    TemplateResolver,
-    ProtocolTemplateType,
+from domain.models.protocol_data import ProtocolData
+from infrastructure.docx.document_inserter import DocumentInserter
+from infrastructure.docx.final_table_builder import FinalTableBuilder
+from infrastructure.docx.marker_replacer import MarkerReplacer
+from infrastructure.docx.previous_protocol_extractor import (
+    PreviousProtocolAssets,
+    PreviousProtocolExtractor,
 )
 from infrastructure.docx.previous_protocol_finder import (
     PreviousProtocolFinder,
 )
-from infrastructure.docx.previous_protocol_extractor import (
-    PreviousProtocolExtractor,
-    PreviousProtocolAssets,
-)
-from infrastructure.docx.marker_replacer import MarkerReplacer
 from infrastructure.docx.protocol_marker_builder import (
     ProtocolMarkerBuilder,
 )
-from infrastructure.docx.document_inserter import DocumentInserter
+from infrastructure.docx.template_resolver import (
+    ProtocolTemplateType,
+    TemplateResolver,
+)
 from infrastructure.docx.work_table_builder import WorkTableBuilder
-from infrastructure.docx.final_table_builder import FinalTableBuilder
 
 
 @dataclass(frozen=True)
@@ -187,6 +186,7 @@ class DocxAdapter(DocxPort):
         replacements = self._marker_builder.build_work_markers(
             bsn_id=protocol.bsn_id,
             address=protocol.address,
+            protocol_number=protocol.protocol_number,
             measurements_date=protocol.measurements_date,
             standarts=station_data.standarts,
             freq=station_data.freq,

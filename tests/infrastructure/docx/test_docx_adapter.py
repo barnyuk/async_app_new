@@ -2,12 +2,11 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import Mock, call
 
-from domain.models.protocol_data import ProtocolData
 from application.models.protocol_generation_request import (
     ProtocolGenerationRequest,
 )
+from domain.models.protocol_data import ProtocolData
 from infrastructure.docx.docx_adapter import DocxAdapter
-
 
 # ---------------------------------------------------------
 # Helpers

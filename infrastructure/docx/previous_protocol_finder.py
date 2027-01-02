@@ -1,5 +1,6 @@
 from pathlib import Path
 
+
 class PreviousProtocolFinder:
 
     def find_latest(
